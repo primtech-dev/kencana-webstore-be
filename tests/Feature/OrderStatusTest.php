@@ -95,6 +95,23 @@ class OrderStatusTest extends TestCase
         $this->assertNotNull($order->fresh()->cancelled_at);
     }
 
+    public function test_legacy_order_without_reservation_does_not_touch_other_reservations(): void
+    {
+        $b = $this->makeBranch();
+        $v = $this->makeVariant();
+        // reserved 5 milik order lain; order lama ini (tanpa penanda) tidak punya reservasi
+        $this->setInventory($b, $v, 10, 5);
+        $legacy = $this->makeOrder($b, [[$v, 2]], 'processing', reserved: false);
+        $cancelled = $this->makeOrder($b, [[$v, 3]], 'paid', reserved: false);
+        $admin = $this->makeAdmin($b, self::PERMS);
+
+        $this->setStatus($admin, $cancelled, 'cancelled')->assertSessionHas('success');
+        $this->assertSame(['10.00', '5.00', '5.00'], $this->on($b, $v));
+
+        $this->setStatus($admin, $legacy, 'shipped')->assertSessionHas('success');
+        $this->assertSame(['8.00', '5.00', '3.00'], $this->on($b, $v));
+    }
+
     public function test_ship_fails_atomically_when_stock_is_insufficient(): void
     {
         $b = $this->makeBranch();

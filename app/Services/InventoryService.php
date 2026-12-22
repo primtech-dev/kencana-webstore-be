@@ -19,6 +19,13 @@ use Illuminate\Support\Facades\DB;
 class InventoryService
 {
     /**
+     * Penanda di orders.meta: stok order ini sudah direservasi saat checkout (webstore).
+     * Order lama (sebelum fitur reservasi) tidak punya penanda, sehingga tidak boleh
+     * melepas / mengurangi reserved milik order lain.
+     */
+    public const RESERVED_FLAG = 'stock_reserved';
+
+    /**
      * Tambah / kurangi on_hand sebesar $delta (bisa negatif) dan catat StockMovement.
      */
     public function applyDelta(
@@ -109,6 +116,10 @@ class InventoryService
     public function unreserveOrder(Order $order, ?int $performedBy = null): void
     {
         DB::transaction(function () use ($order, $performedBy) {
+            if (! $this->isReserved($order)) {
+                return;
+            }
+
             foreach ($this->sortedItems($order) as $item) {
                 $row = $this->lockRow($order->branch_id, $item->variant_id, create: false);
                 if (! $row) {
@@ -127,6 +138,8 @@ class InventoryService
                     ['order_id' => $order->id, 'order_item_id' => $item->id, 'released' => Qty::fromCents($release)]
                 );
             }
+
+            $this->markReserved($order, false);
         });
     }
 
@@ -136,6 +149,8 @@ class InventoryService
     public function shipOrder(Order $order, ?int $performedBy = null): void
     {
         DB::transaction(function () use ($order, $performedBy) {
+            $reserved = $this->isReserved($order);
+
             foreach ($this->sortedItems($order) as $item) {
                 $qty = Qty::toCents($item->line_quantity);
                 $row = $this->lockRow($order->branch_id, $item->variant_id, create: false);
@@ -152,7 +167,7 @@ class InventoryService
                 }
 
                 $newOnHand = $onHand - $qty;
-                $newReserved = max(0, Qty::toCents($row->reserved) - $qty);
+                $newReserved = $reserved ? max(0, Qty::toCents($row->reserved) - $qty) : Qty::toCents($row->reserved);
                 $this->writeRow($row, $newOnHand, $newReserved);
 
                 $this->recordMovement(
@@ -161,6 +176,8 @@ class InventoryService
                     ['order_id' => $order->id, 'order_item_id' => $item->id]
                 );
             }
+
+            $this->markReserved($order, false);
         });
     }
 
@@ -181,6 +198,18 @@ class InventoryService
     }
 
     // ------------------------------------------------------------------ internals
+
+    private function isReserved(Order $order): bool
+    {
+        return (bool) (($order->meta ?? [])[self::RESERVED_FLAG] ?? false);
+    }
+
+    private function markReserved(Order $order, bool $value): void
+    {
+        $meta = $order->meta ?? [];
+        $meta[self::RESERVED_FLAG] = $value;
+        $order->forceFill(['meta' => $meta])->save();
+    }
 
     /** Item order yang punya varian, urut per variant_id agar urutan lock konsisten (anti-deadlock). */
     private function sortedItems(Order $order)

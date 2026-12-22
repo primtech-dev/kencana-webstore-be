@@ -22,6 +22,7 @@ class InventoryController extends Controller
         'receipt' => ['label' => 'Stok masuk', 'reasons' => ['receipt']],
         'receipt_correction' => ['label' => 'Koreksi stok masuk', 'reasons' => ['receipt_reverse', 'receipt_reverse_on_update', 'receipt_adjustment', 'receipt_deleted']],
         'shipment' => ['label' => 'Pengiriman order', 'reasons' => ['sale_shipment']],
+        'reserved' => ['label' => 'Reservasi order (checkout)', 'reasons' => ['order_reserved']],
         'unreserved' => ['label' => 'Reservasi dilepas (order batal)', 'reasons' => ['order_unreserved']],
         'return' => ['label' => 'Retur order', 'reasons' => ['order_return']],
         'import' => ['label' => 'Import stok', 'reasons' => ['import_adjustment']],
