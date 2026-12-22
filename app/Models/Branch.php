@@ -24,6 +24,7 @@ class Branch extends Model
         'city',
         'province',
         'phone',
+        'order_notify_phones',
         'latitude',
         'longitude',
         'manager_user_id',

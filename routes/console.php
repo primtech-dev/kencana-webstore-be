@@ -41,3 +41,10 @@ Artisan::command('imports:cleanup {--hours=24 : Hapus file yang lebih lama dari 
 })->purpose('Hapus file sementara import yang sudah kedaluwarsa');
 
 Schedule::command('imports:cleanup')->daily();
+
+/*
+|--------------------------------------------------------------------------
+| Pengingat WhatsApp order terlambat dikirim (ke admin cabang)
+|--------------------------------------------------------------------------
+*/
+Schedule::command('orders:remind-overdue')->everyThirtyMinutes()->withoutOverlapping();
