@@ -43,7 +43,7 @@ class MidtransStatusService
         $response = Http::withBasicAuth(config('services.midtrans.server_key'), '')
             ->acceptJson()
             ->timeout(10)
-            ->get($this->statusUrl($order->order_no));
+            ->get($this->statusUrl(PaymentPresenter::gatewayOrderId($order)));
 
         $body = $response->json();
         $code = is_array($body) ? (string) ($body['status_code'] ?? '') : '';

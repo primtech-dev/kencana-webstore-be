@@ -66,6 +66,17 @@ final class PaymentPresenter
         return is_array($meta) ? $meta : [];
     }
 
+    /**
+     * order_id yang dipakai di Midtrans untuk percobaan bayar saat ini. Sama dengan order_no, kecuali
+     * pelanggan pernah mengganti metode bayar di webstore ("{order_no}-{n}").
+     */
+    public static function gatewayOrderId(Order $order): string
+    {
+        $id = self::meta($order)['midtrans_order_id'] ?? null;
+
+        return is_string($id) && $id !== '' ? $id : $order->order_no;
+    }
+
     /** Data Midtrans terakhir dari webhook: transaction_id, payment_type, transaction_status, dst. */
     public static function midtrans(Order $order): array
     {

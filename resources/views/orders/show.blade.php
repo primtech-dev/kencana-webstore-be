@@ -133,8 +133,15 @@
                                 <div class="text-muted mb-2"><em>{{ $order->delivery_method === 'pickup' ? 'Ambil di toko (tanpa alamat pengiriman)' : 'Tidak ada alamat pengiriman' }}</em></div>
                             @endif
 
+                            @if($order->customer_note)
+                                <div class="alert alert-info py-2 px-3 mb-2">
+                                    <div class="fw-bold mb-1">Pesan dari pelanggan</div>
+                                    <div class="text-wrap">{!! nl2br(e($order->customer_note)) !!}</div>
+                                </div>
+                            @endif
+
                             <div>
-                                <p class="mb-0"><strong>Notes:</strong></p>
+                                <p class="mb-0"><strong>Notes (internal):</strong></p>
                                 <div class="text-wrap">{!! nl2br(e($order->notes ?? '-')) !!}</div>
                             </div>
                         </div>
@@ -196,6 +203,12 @@
                         @foreach($payFlags as $f)
                             <div class="alert alert-{{ $f['class'] }} py-1 px-2 mb-2">{{ $f['label'] }}</div>
                         @endforeach
+                        @if(!empty(\App\Support\PaymentPresenter::meta($order)['midtrans_order_id']))
+                            <div class="alert alert-info py-1 px-2 mb-2">
+                                Pelanggan mengganti metode bayar. ID di Midtrans sekarang:
+                                <strong class="text-break">{{ \App\Support\PaymentPresenter::gatewayOrderId($order) }}</strong>
+                            </div>
+                        @endif
                         @if($mt)
                             <p class="mb-1"><strong>Metode:</strong> {{ \App\Support\PaymentPresenter::typeLabel($mt['payment_type'] ?? null) ?? '-' }}</p>
                             <p class="mb-1"><strong>Status Midtrans:</strong> {{ $mt['transaction_status'] ?? '-' }}@if(!empty($mt['fraud_status'])) (fraud: {{ $mt['fraud_status'] }})@endif</p>
