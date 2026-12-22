@@ -65,6 +65,18 @@ class Order extends Model
         });
     }
 
+    /** Pesan pembeli untuk penjual yang ditulis saat checkout (disimpan di meta oleh webstore). */
+    public function getCustomerNoteAttribute(): ?string
+    {
+        $meta = $this->meta;
+        if (is_string($meta)) {
+            $meta = json_decode($meta, true);
+        }
+        $note = is_array($meta) ? trim((string) ($meta['customer_note'] ?? '')) : '';
+
+        return $note !== '' ? $note : null;
+    }
+
     // Relations
     public function items()
     {

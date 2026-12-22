@@ -84,6 +84,10 @@
     <tr class="grand"><td>Total</td><td class="right">{{ $money($order->total_amount) }}</td></tr>
 </table>
 
+@if($order->customer_note)
+    <p><strong>Pesan pelanggan:</strong><br>{!! nl2br(e($order->customer_note)) !!}</p>
+@endif
+
 @if($order->notes)
     <p><strong>Catatan:</strong><br>{!! nl2br(e($order->notes)) !!}</p>
 @endif

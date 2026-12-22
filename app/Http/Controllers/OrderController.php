@@ -52,7 +52,7 @@ class OrderController extends Controller
             $query = Order::visibleTo($user)
                 ->select([
                     'orders.id', 'orders.public_id', 'orders.order_no', 'orders.customer_id', 'orders.branch_id',
-                    'orders.status', 'orders.total_amount', 'orders.payment_status', 'orders.created_at',
+                    'orders.status', 'orders.total_amount', 'orders.payment_status', 'orders.created_at', 'orders.meta',
                 ])
                 ->with(['customer:id,full_name', 'branch:id,name']);
 
@@ -101,6 +101,9 @@ class OrderController extends Controller
                     });
                 })
                 ->setRowClass(fn (Order $o) => $this->alerts->isOverdue($o) ? 'table-danger' : '')
+                // Penanda bila pelanggan meninggalkan pesan saat checkout (orders.meta.customer_note).
+                ->editColumn('order_no', fn (Order $o) => e($o->order_no)
+                    . ($o->customer_note ? ' <span class="badge bg-info ms-1" title="Pelanggan meninggalkan pesan">Pesan</span>' : ''))
                 ->addColumn('customer', fn (Order $o) => $o->customer ? $o->customer->full_name : '-')
                 ->addColumn('branch', fn (Order $o) => $o->branch ? $o->branch->name : '-')
                 ->editColumn('total_amount', fn (Order $o) => 'Rp ' . number_format($o->total_amount, 0, ',', '.'))
@@ -115,7 +118,7 @@ class OrderController extends Controller
                 ->editColumn('created_at', fn (Order $o) => $o->created_at ? $o->created_at->format('d M Y H:i') : '-')
                 ->orderColumn('created_at', fn ($q, $order) => $q->orderBy('orders.created_at', $order))
                 ->addColumn('action', fn (Order $o) => view('orders._column_action', ['order' => $o])->render())
-                ->rawColumns(['action', 'status', 'payment'])
+                ->rawColumns(['action', 'status', 'payment', 'order_no'])
                 ->toJson();
         }
 
