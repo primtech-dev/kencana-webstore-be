@@ -99,6 +99,24 @@ class OrderAlertService
             ->all();
     }
 
+    /**
+     * Semua order yang menunggu dikirim lebih lama dari SLA (seluruh cabang), untuk pengingat terjadwal.
+     * Tiap order membawa waiting_since.
+     */
+    public function overdueOrders()
+    {
+        $sinceSql = $this->waitingSinceSql();
+
+        return Order::query()
+            ->with(['customer:id,full_name', 'branch:id,name,phone,order_notify_phones'])
+            ->select('orders.*')
+            ->selectRaw("{$sinceSql} AS waiting_since")
+            ->whereIn('orders.status', self::SHIP_STATUSES)
+            ->whereRaw("{$sinceSql} < ?", [now()->subHours($this->slaHours())])
+            ->orderByRaw("{$sinceSql} ASC")
+            ->get();
+    }
+
     /** Daftar untuk widget dashboard: yang paling lama menunggu tampil paling atas. */
     public function waitingList(User $user, int $limit = 10)
     {

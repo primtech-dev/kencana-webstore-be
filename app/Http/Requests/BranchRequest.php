@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Branch;
+use App\Support\PhoneList;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,6 +18,9 @@ class BranchRequest extends FormRequest
     {
         if ($this->has('code')) {
             $this->merge(['code' => strtoupper(trim((string) $this->input('code')))]);
+        }
+        if ($this->has('order_notify_phones')) {
+            $this->merge(['order_notify_phones' => PhoneList::normalize($this->input('order_notify_phones'))]);
         }
         foreach (['latitude', 'longitude'] as $f) {
             if ($this->input($f) === '') {
@@ -39,6 +43,12 @@ class BranchRequest extends FormRequest
             'city' => 'nullable|string|max:255',
             'province' => 'nullable|string|max:255',
             'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+\-\s()]{4,50}$/'],
+            'order_notify_phones' => ['nullable', 'string', 'max:255', function ($attribute, $value, $fail) {
+                $bad = array_filter(PhoneList::split($value), fn ($n) => ! PhoneList::isValid($n));
+                if ($bad) {
+                    $fail('Nomor WhatsApp tidak valid: ' . implode(', ', $bad) . '. Gunakan format 08xxx atau 628xxx, pisahkan dengan koma.');
+                }
+            }],
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'manager_user_id' => [

@@ -36,6 +36,14 @@ return [
     ],
     // Hanya dipakai untuk membaca status transaksi (Status API) dari backoffice.
     // Samakan dengan nilai di .env webstore.
+    // Gateway WhatsApp (sama dengan webstore): pengingat order terlambat ke admin cabang
+    'whatsapp' => [
+        'api_url' => env('WA_API_URL'),
+        'api_key' => env('WA_API_KEY'),
+        // Dipakai bila cabang belum punya nomor notifikasi sendiri
+        'admin_fallback' => env('WA_ADMIN_FALLBACK'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),

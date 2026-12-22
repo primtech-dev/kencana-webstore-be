@@ -31,6 +31,7 @@
                         <dt class="col-sm-4">Alamat</dt><dd class="col-sm-8">{{ $branch->address ?: '-' }}</dd>
                         <dt class="col-sm-4">Kota / Provinsi</dt><dd class="col-sm-8">{{ $branch->city ?: '-' }} / {{ $branch->province ?: '-' }}</dd>
                         <dt class="col-sm-4">Telepon</dt><dd class="col-sm-8">{{ $branch->phone ?: '-' }}</dd>
+                        <dt class="col-sm-4">WhatsApp notifikasi order</dt><dd class="col-sm-8">{{ $branch->order_notify_phones ? str_replace(',', ', ', $branch->order_notify_phones) : '-' }}</dd>
                         <dt class="col-sm-4">Koordinat</dt>
                         <dd class="col-sm-8">{{ $branch->latitude !== null ? $branch->latitude.', '.$branch->longitude : '-' }}</dd>
                         <dt class="col-sm-4">Manager</dt>

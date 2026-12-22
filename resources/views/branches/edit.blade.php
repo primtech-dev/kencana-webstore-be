@@ -70,6 +70,14 @@
                             @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label">WhatsApp notifikasi order</label>
+                            <input type="text" name="order_notify_phones" id="order_notify_phones" class="form-control @error('order_notify_phones') is-invalid @enderror"
+                                   placeholder="08123456789, 08571234567" value="{{ old('order_notify_phones', $branch->order_notify_phones) }}">
+                            @error('order_notify_phones')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">Admin yang diberi tahu lewat WhatsApp saat ada pesanan masuk dan pengingat bila terlambat dikirim. Pisahkan beberapa nomor dengan koma. Kosong = memakai nomor cadangan sistem.</div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Latitude</label>
