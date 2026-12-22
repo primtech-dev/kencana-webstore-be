@@ -50,7 +50,7 @@ class PaymentMonitorController extends Controller
                 ->addColumn('method', function (Order $o) {
                     $type = PaymentPresenter::typeLabel(PaymentPresenter::midtrans($o)['payment_type'] ?? null);
 
-                    return e($o->paymentMethod->name ?? '-') . ($type ? '<div class="small text-muted">' . e($type) . '</div>' : '');
+                    return e($o->paymentMethod->name ?? '-') . ($type ? '<div class="text-muted">' . e($type) . '</div>' : '');
                 })
                 ->editColumn('total_amount', fn (Order $o) => 'Rp ' . number_format($o->total_amount, 0, ',', '.'))
                 ->orderColumn('total_amount', fn ($q, $dir) => $q->orderBy('orders.total_amount', $dir))
@@ -58,7 +58,7 @@ class PaymentMonitorController extends Controller
                     $mt = PaymentPresenter::midtrans($o);
                     $html = PaymentPresenter::statusBadgeHtml($o->payment_status);
                     if (! empty($mt['transaction_status'])) {
-                        $html .= '<div class="small text-muted">Midtrans: ' . e($mt['transaction_status']) . '</div>';
+                        $html .= '<div class="text-muted">Midtrans: ' . e($mt['transaction_status']) . '</div>';
                     }
 
                     return $html;
@@ -73,8 +73,8 @@ class PaymentMonitorController extends Controller
                     }
 
                     return '<span class="badge bg-' . $l['class'] . '">' . e($l['label']) . '</span>'
-                        . '<div><a href="' . e($l['url']) . '" target="_blank" rel="noopener noreferrer" class="small">Buka link <i class="ti ti-external-link"></i></a></div>'
-                        . ($l['expires_at'] ? '<div class="small text-muted">s/d ' . e($l['expires_at']->timezone(config('app.timezone'))->format('d M H:i')) . '</div>' : '');
+                        . '<div><a href="' . e($l['url']) . '" target="_blank" rel="noopener noreferrer">Buka link <i class="ti ti-external-link"></i></a></div>'
+                        . ($l['expires_at'] ? '<div class="text-muted">s/d ' . e($l['expires_at']->timezone(config('app.timezone'))->format('d M H:i')) . '</div>' : '');
                 })
                 ->addColumn('transaction_id', fn (Order $o) => e(PaymentPresenter::midtrans($o)['transaction_id'] ?? '-'))
                 ->addColumn('notif', function (Order $o) {

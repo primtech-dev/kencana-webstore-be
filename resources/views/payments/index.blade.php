@@ -5,6 +5,7 @@
 @endsection
 
 @section('content')
+<div class="page-readable">
     @include('layouts.shared.page-title', [
         'title' => 'Monitor Pembayaran',
         'subTitle' => $showBranch ? 'Transaksi dan pembayaran semua cabang' : 'Transaksi dan pembayaran cabang Anda',
@@ -19,9 +20,9 @@
             <div class="col-6 col-md-4 col-xl">
                 <div class="card mb-0 border-start border-3 border-{{ $color }}">
                     <div class="card-body py-2">
-                        <div class="small text-muted">{{ $label }}</div>
+                        <div class="text-muted">{{ $label }}</div>
                         <div class="fs-4 fw-semibold" data-summary-count="{{ $key }}">-</div>
-                        <div class="small text-muted" data-summary-amount="{{ $key }}">&nbsp;</div>
+                        <div class="text-muted" data-summary-amount="{{ $key }}">&nbsp;</div>
                     </div>
                 </div>
             </div>
@@ -29,9 +30,9 @@
         <div class="col-6 col-md-4 col-xl">
             <div class="card mb-0 border-start border-3 border-danger">
                 <div class="card-body py-2">
-                    <div class="small text-muted">Perlu tindakan</div>
+                    <div class="text-muted">Perlu tindakan</div>
                     <div class="fs-4 fw-semibold" data-summary-count="attention">-</div>
-                    <div class="small text-muted">refund / reversal</div>
+                    <div class="text-muted">refund / reversal</div>
                 </div>
             </div>
         </div>
@@ -48,7 +49,7 @@
                 <div class="card-body">
                     <div class="row g-2 mb-3" id="paymentFilters">
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Pembayaran</label>
+                            <label class="form-label mb-1">Pembayaran</label>
                             <select id="filter_payment_status" class="form-select form-select-sm">
                                 <option value="">Semua</option>
                                 @foreach($paymentStatuses as $key => [$label])
@@ -59,7 +60,7 @@
                         </div>
                         @if($showBranch)
                             <div class="col-6 col-md-2">
-                                <label class="form-label small mb-1">Cabang</label>
+                                <label class="form-label mb-1">Cabang</label>
                                 <select id="filter_branch" class="form-select form-select-sm">
                                     <option value="">Semua cabang</option>
                                     @foreach($branches as $b)
@@ -69,11 +70,11 @@
                             </div>
                         @endif
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Dari tanggal</label>
+                            <label class="form-label mb-1">Dari tanggal</label>
                             <input type="date" id="filter_date_from" class="form-control form-control-sm">
                         </div>
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Sampai tanggal</label>
+                            <label class="form-label mb-1">Sampai tanggal</label>
                             <input type="date" id="filter_date_to" class="form-control form-control-sm">
                         </div>
                         <div class="col-6 col-md-2 d-flex align-items-end">
@@ -106,6 +107,7 @@
             </div>
         </div>
     </div>
+</div>
 @endsection
 
 @section('scripts')

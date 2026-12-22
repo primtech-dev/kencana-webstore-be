@@ -5,6 +5,7 @@
 @endsection
 
 @section('content')
+<div class="page-readable">
     @include('layouts.shared.page-title', [
         'title' => 'Manajemen Order',
         'subTitle' => 'Kelola pesanan pelanggan',
@@ -24,7 +25,7 @@
                 <div class="card-body">
                     <div class="row g-2 mb-3" id="orderFilters">
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Status</label>
+                            <label class="form-label mb-1">Status</label>
                             <select id="filter_status" class="form-select form-select-sm">
                                 <option value="">Semua</option>
                                 @foreach($statuses as $value => $label)
@@ -33,7 +34,7 @@
                             </select>
                         </div>
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Pembayaran</label>
+                            <label class="form-label mb-1">Pembayaran</label>
                             <select id="filter_payment_status" class="form-select form-select-sm">
                                 <option value="">Semua</option>
                                 @foreach($paymentStatuses as $ps)
@@ -43,7 +44,7 @@
                         </div>
                         @if($showBranch)
                             <div class="col-6 col-md-2">
-                                <label class="form-label small mb-1">Cabang</label>
+                                <label class="form-label mb-1">Cabang</label>
                                 <select id="filter_branch" class="form-select form-select-sm">
                                     <option value="">Semua cabang</option>
                                     @foreach($branches as $b)
@@ -53,11 +54,11 @@
                             </div>
                         @endif
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Dari tanggal</label>
+                            <label class="form-label mb-1">Dari tanggal</label>
                             <input type="date" id="filter_date_from" class="form-control form-control-sm">
                         </div>
                         <div class="col-6 col-md-2">
-                            <label class="form-label small mb-1">Sampai tanggal</label>
+                            <label class="form-label mb-1">Sampai tanggal</label>
                             <input type="date" id="filter_date_to" class="form-control form-control-sm">
                         </div>
                         <div class="col-6 col-md-2 d-flex align-items-end">
@@ -98,6 +99,7 @@
     />
 
     @include('orders._change_status_modal')
+</div>
 @endsection
 
 @section('scripts')

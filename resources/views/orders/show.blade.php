@@ -8,6 +8,7 @@
 @endphp
 
 @section('content')
+<div class="page-readable">
     @include('layouts.shared.page-title', [
         'title' => 'Detail Order',
         'subTitle' => "Order: {$order->order_no}",
@@ -48,7 +49,7 @@
                 <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <dl class="row mb-0 small">
+                            <dl class="row mb-0">
                                 <dt class="col-5">No. Order</dt><dd class="col-7">{{ $order->order_no }}</dd>
                                 <dt class="col-5">Status</dt>
                                 <dd class="col-7"><span class="badge bg-{{ \App\Enums\OrderStatus::badgeFor($order->status) }}">{{ \App\Enums\OrderStatus::labelFor($order->status) }}</span></dd>
@@ -58,7 +59,7 @@
                             </dl>
                         </div>
                         <div class="col-md-6">
-                            <dl class="row mb-0 small">
+                            <dl class="row mb-0">
                                 <dt class="col-5">Pelanggan</dt><dd class="col-7">{{ $order->customer->full_name ?? '-' }}</dd>
                                 <dt class="col-5">Telepon</dt><dd class="col-7">{{ $order->customer->phone ?? '-' }}</dd>
                                 <dt class="col-5">Email</dt><dd class="col-7">{{ $order->customer->email ?? '-' }}</dd>
@@ -99,7 +100,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="small text-muted mt-1">Total item sudah termasuk diskon dan pajak per baris.</div>
+                    <div class="text-muted mt-1">Total item sudah termasuk diskon dan pajak per baris.</div>
 
                     <div class="row mt-3">
                         <div class="col-md-6">
@@ -119,14 +120,14 @@
                                     if (!empty($addr->country)) $lines[] = e($addr->country);
                                     $lines = array_filter($lines);
                                 @endphp
-                                <div class="border rounded p-2 small mb-2">
+                                <div class="border rounded p-2 mb-2">
                                     @foreach($lines as $ln)
                                         <div>{!! $ln !!}</div>
                                     @endforeach
                                 </div>
                             @elseif(isset($order->meta['shipping_address']))
-                                <div class="border rounded p-2 small mb-2">
-                                    <pre class="small mb-0">{{ json_encode($order->meta['shipping_address'], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
+                                <div class="border rounded p-2 mb-2">
+                                    <pre class="mb-0">{{ json_encode($order->meta['shipping_address'], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
                                 </div>
                             @else
                                 <div class="text-muted mb-2"><em>{{ $order->delivery_method === 'pickup' ? 'Ambil di toko (tanpa alamat pengiriman)' : 'Tidak ada alamat pengiriman' }}</em></div>
@@ -134,7 +135,7 @@
 
                             <div>
                                 <p class="mb-0"><strong>Notes:</strong></p>
-                                <div class="small text-wrap">{!! nl2br(e($order->notes ?? '-')) !!}</div>
+                                <div class="text-wrap">{!! nl2br(e($order->notes ?? '-')) !!}</div>
                             </div>
                         </div>
 
@@ -164,7 +165,7 @@
                 <div class="card-header"><h6 class="mb-0">Riwayat Status</h6></div>
                 <ul class="list-group list-group-flush">
                     @forelse($order->statusHistories as $h)
-                        <li class="list-group-item small">
+                        <li class="list-group-item">
                             <div>
                                 @if($h->from_status)
                                     <span class="badge bg-{{ \App\Enums\OrderStatus::badgeFor($h->from_status) }}">{{ \App\Enums\OrderStatus::labelFor($h->from_status) }}</span>
@@ -176,7 +177,7 @@
                             @if($h->note)<div>{{ $h->note }}</div>@endif
                         </li>
                     @empty
-                        <li class="list-group-item small text-muted">Belum ada perubahan status dari backoffice.</li>
+                        <li class="list-group-item text-muted">Belum ada perubahan status dari backoffice.</li>
                     @endforelse
                 </ul>
             </div>
@@ -191,7 +192,7 @@
             @if($mt || $payFlags || $payLink || $order->paymentMethod?->isGateway())
                 <div class="card">
                     <div class="card-header"><h6 class="mb-0">Pembayaran Midtrans</h6></div>
-                    <div class="card-body small">
+                    <div class="card-body">
                         @foreach($payFlags as $f)
                             <div class="alert alert-{{ $f['class'] }} py-1 px-2 mb-2">{{ $f['label'] }}</div>
                         @endforeach
@@ -226,7 +227,7 @@
 
             <div class="card">
                 <div class="card-header"><h6 class="mb-0">Metadata & Audit</h6></div>
-                <div class="card-body small">
+                <div class="card-body">
                     <p class="mb-1"><strong>Public ID:</strong> {{ $order->public_id }}</p>
                     <p class="mb-1"><strong>Dibuat:</strong> {{ $order->created_at?->format('d M Y H:i') }}</p>
                     <p class="mb-1"><strong>Diperbarui:</strong> {{ $order->updated_at?->format('d M Y H:i') }}</p>
@@ -237,6 +238,7 @@
     </div>
 
     @include('orders._change_status_modal', ['order' => $order])
+</div>
 @endsection
 
 @section('scripts')
