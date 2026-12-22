@@ -154,6 +154,12 @@
                     <span class="menu-text">Pesanan</span>
                 </a>
             </li>
+            <li class="side-nav-item">
+                <a href="{{ route('admin.payments.index') }}" class="side-nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
+                    <span class="menu-icon"><i data-lucide="credit-card"></i></span>
+                    <span class="menu-text">Pembayaran</span>
+                </a>
+            </li>
             @endcan
 
             {{--            <li class="side-nav-item">--}}

@@ -164,10 +164,11 @@ $(function() {
             ...(window.orderRoutes.showBranch ? [{ data: 'branch', orderable: false }] : []),
             { data: 'total_amount', name: 'total_amount', className: 'text-end' },
             { data: 'status', name: 'status' },
+            { data: 'payment', name: 'payment' },
             { data: 'created_at', name: 'created_at' },
             { data: 'action', orderable: false, searchable: false }
         ],
-        order: [[window.orderRoutes.showBranch ? 6 : 5, 'desc']], // default terbaru
+        order: [[window.orderRoutes.showBranch ? 7 : 6, 'desc']], // default terbaru
         drawCallback: function() {
             try { if (window.lucide && typeof window.lucide.replace === 'function') window.lucide.replace(); } catch(e) {}
             initTooltips(document.querySelector('#orders-table'));

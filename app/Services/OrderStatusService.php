@@ -55,6 +55,16 @@ class OrderStatusService
                 ));
             }
 
+            // Order gateway (Midtrans) tidak boleh dilunasi/diproses manual sebelum pembayaran terkonfirmasi
+            // oleh webhook; status 'Dibayar' diisi otomatis saat Midtrans mengonfirmasi.
+            if (in_array($to, [OrderStatus::Paid, OrderStatus::Processing], true)
+                && $order->payment_status !== 'paid'
+                && $order->paymentMethod?->isGateway()
+            ) {
+                throw new OrderStatusException('Order ini dibayar lewat ' . ucfirst($order->paymentMethod->provider)
+                    . ' dan belum lunas. Status akan berubah otomatis setelah pembayaran terkonfirmasi; batalkan order bila pelanggan tidak jadi membayar.');
+            }
+
             match ($to) {
                 OrderStatus::Cancelled => $this->inventory->unreserveOrder($order, $actor->id),
                 OrderStatus::Shipped => $this->inventory->shipOrder($order, $actor->id),

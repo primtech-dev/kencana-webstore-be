@@ -7,7 +7,9 @@ use App\Exceptions\InventoryException;
 use App\Exceptions\OrderStatusException;
 use App\Models\Branch;
 use App\Models\Order;
+use App\Services\MidtransStatusService;
 use App\Services\OrderStatusService;
+use App\Support\PaymentPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -15,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    private const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
+    private const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'expired', 'refunded'];
 
     public function __construct(private OrderStatusService $statusService)
     {
@@ -82,10 +84,12 @@ class OrderController extends Controller
                         . e(OrderStatus::labelFor($o->status)) . '</span>';
                 })
                 ->orderColumn('status', fn ($q, $order) => $q->orderBy('orders.status', $order))
+                ->addColumn('payment', fn (Order $o) => PaymentPresenter::statusBadgeHtml($o->payment_status))
+                ->orderColumn('payment', fn ($q, $order) => $q->orderBy('orders.payment_status', $order))
                 ->editColumn('created_at', fn (Order $o) => $o->created_at ? $o->created_at->format('d M Y H:i') : '-')
                 ->orderColumn('created_at', fn ($q, $order) => $q->orderBy('orders.created_at', $order))
                 ->addColumn('action', fn (Order $o) => view('orders._column_action', ['order' => $o])->render())
-                ->rawColumns(['action', 'status'])
+                ->rawColumns(['action', 'status', 'payment'])
                 ->toJson();
         }
 
@@ -104,6 +108,26 @@ class OrderController extends Controller
             ->findOrFail($id);
 
         return view('orders.show', compact('order'));
+    }
+
+    /**
+     * Cek status pembayaran langsung ke Midtrans (hanya membaca; tidak mengubah order).
+     */
+    public function paymentStatus(Request $request, int $id, MidtransStatusService $midtrans)
+    {
+        $order = Order::visibleTo($request->user())->findOrFail($id);
+
+        try {
+            return response()->json($midtrans->check($order));
+        } catch (\RuntimeException $e) {
+            Log::warning('Midtrans status check failed', ['order_id' => $id, 'error' => $e->getMessage()]);
+
+            return response()->json(['message' => $e->getMessage()], 502);
+        } catch (\Throwable $e) {
+            Log::error('Midtrans status check error', ['order_id' => $id, 'error' => $e->getMessage()]);
+
+            return response()->json(['message' => 'Gagal menghubungi Midtrans. Coba lagi.'], 502);
+        }
     }
 
     /**

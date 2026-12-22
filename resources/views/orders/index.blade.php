@@ -74,6 +74,7 @@
                             @if($showBranch)<th>Cabang</th>@endif
                             <th width="12%" class="text-end">Total</th>
                             <th width="10%">Status</th>
+                            <th width="10%">Pembayaran</th>
                             <th width="12%">Tanggal</th>
                             <th width="12%" class="text-center">Aksi</th>
                         </tr>
