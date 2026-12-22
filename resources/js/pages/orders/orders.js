@@ -135,6 +135,10 @@ $(function() {
         return;
     }
 
+    if (new URLSearchParams(window.location.search).get('actionable') === '1') {
+        $('#filter_actionable').prop('checked', true);
+    }
+
     const table = new DataTable('#orders-table', {
         processing: true,
         serverSide: true,
@@ -151,6 +155,7 @@ $(function() {
                 d.branch_id = $('#filter_branch').val() || '';
                 d.date_from = $('#filter_date_from').val() || '';
                 d.date_to = $('#filter_date_to').val() || '';
+                d.actionable = $('#filter_actionable').is(':checked') ? 1 : '';
             },
             error: function(xhr, textStatus, errorThrown) {
                 console.error('DataTables AJAX error:', textStatus, errorThrown, xhr.responseText);
@@ -180,7 +185,8 @@ $(function() {
     });
     $('#btnResetFilters').on('click', function () {
         $('#orderFilters select').val('');
-        $('#orderFilters input').val('');
+        $('#orderFilters input').not(':checkbox').val('');
+        $('#filter_actionable').prop('checked', false);
         table.ajax.reload();
     });
 

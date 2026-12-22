@@ -24,6 +24,7 @@ import "simplebar";
 
 import './toast-helper.js';
 import './components/navbar.js'
+import './components/order-alerts.js'
 
 // Common
 class App {

@@ -14,6 +14,77 @@
         };
     </script>
 
+    {{-- PERLU TINDAKAN --}}
+    @can('orders.view')
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card {{ ($actionCounts['overdue'] ?? 0) > 0 ? 'border border-danger' : '' }}">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h4 class="card-title mb-0">
+                            Perlu Tindakan
+                            <span class="badge bg-warning text-dark rounded-pill ms-1" data-order-count="total">{{ $actionCounts['total'] ?? 0 }}</span>
+                            @if(($actionCounts['overdue'] ?? 0) > 0)
+                                <span class="badge bg-danger rounded-pill" title="Melewati batas {{ $slaHours }} jam">
+                                    <span data-order-count="overdue">{{ $actionCounts['overdue'] }}</span> terlambat
+                                </span>
+                            @endif
+                        </h4>
+                        <div class="d-flex align-items-center gap-3">
+                            <a href="#" data-order-alert-mute class="small text-muted">Bunyi: nyala</a>
+                            <a href="{{ route('admin.orders.index', ['actionable' => 1]) }}" class="btn btn-sm btn-outline-primary">Lihat semua</a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover table-centered mb-0">
+                                <thead class="bg-light-subtle">
+                                <tr>
+                                    <th>Order No</th>
+                                    <th>Customer</th>
+                                    @if($showBranch)<th>Cabang</th>@endif
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Menunggu</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @forelse ($actionOrders as $o)
+                                    @php $waiting = \Illuminate\Support\Carbon::parse($o->waiting_since); @endphp
+                                    <tr class="{{ $o->is_overdue ? 'table-danger' : '' }}">
+                                        <td><a href="{{ route('admin.orders.show', $o->id) }}" class="fw-semibold">{{ $o->order_no }}</a></td>
+                                        <td>{{ $o->customer->full_name ?? '-' }}</td>
+                                        @if($showBranch)<td>{{ $o->branch->name ?? '-' }}</td>@endif
+                                        <td>Rp {{ number_format($o->total_amount, 0, ',', '.') }}</td>
+                                        <td>
+                                            @if($o->status === 'pending')
+                                                <span class="badge bg-warning">Perlu konfirmasi</span>
+                                            @else
+                                                <span class="badge bg-{{ \App\Enums\OrderStatus::badgeFor($o->status) }}">{{ \App\Enums\OrderStatus::labelFor($o->status) }}</span>
+                                            @endif
+                                        </td>
+                                        <td title="{{ $waiting->format('d M Y H:i') }}">
+                                            {{ $waiting->diffForHumans(null, true) }}
+                                            @if($o->is_overdue)<span class="text-danger fw-semibold">· terlambat</span>@endif
+                                        </td>
+                                        <td class="text-end"><a href="{{ route('admin.orders.show', $o->id) }}" class="btn btn-sm btn-primary">Proses</a></td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="{{ $showBranch ? 7 : 6 }}" class="text-center text-muted py-3">
+                                            Tidak ada pesanan yang menunggu tindakan.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endcan
+
     <div class="row row-cols-xxl-4 row-cols-md-2 row-cols-1 mt-4">
 
         {{-- ORDERS TODAY --}}

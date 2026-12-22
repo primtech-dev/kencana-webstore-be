@@ -8,6 +8,7 @@ use App\Exceptions\OrderStatusException;
 use App\Models\Branch;
 use App\Models\Order;
 use App\Services\MidtransStatusService;
+use App\Services\OrderAlertService;
 use App\Services\OrderStatusService;
 use App\Support\PaymentPresenter;
 use Illuminate\Http\Request;
@@ -19,8 +20,28 @@ class OrderController extends Controller
 {
     private const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'expired', 'refunded'];
 
-    public function __construct(private OrderStatusService $statusService)
+    public function __construct(private OrderStatusService $statusService, private OrderAlertService $alerts)
     {
+    }
+
+    /**
+     * Ringkasan order yang menunggu tindakan + order yang baru masuk sejak $since.
+     * Dipanggil berkala (polling) oleh layout backoffice.
+     */
+    public function alerts(Request $request)
+    {
+        $data = $request->validate(['since' => ['nullable', 'date']]);
+        $user = $request->user();
+        $now = now();
+
+        return response()->json([
+            'counts' => $this->alerts->counts($user),
+            'new' => ! empty($data['since'])
+                ? $this->alerts->newSince($user, \Illuminate\Support\Carbon::parse($data['since']))
+                : [],
+            'server_time' => $now->toIso8601String(),
+            'sla_hours' => $this->alerts->slaHours(),
+        ])->header('Cache-Control', 'no-store');
     }
 
     public function index(Request $request)
@@ -41,8 +62,12 @@ class OrderController extends Controller
                 'branch_id' => ['nullable', 'integer'],
                 'date_from' => ['nullable', 'date'],
                 'date_to' => ['nullable', 'date'],
+                'actionable' => ['nullable', 'boolean'],
             ]);
 
+            if (! empty($filters['actionable'])) {
+                $this->alerts->scopeActionable($query, $user);
+            }
             if (! empty($filters['status'])) {
                 $query->where('orders.status', $filters['status']);
             }
@@ -75,6 +100,7 @@ class OrderController extends Controller
                             ->orWhereHas('customer', fn ($c) => $c->whereRaw('LOWER(full_name) LIKE ?', [$like]));
                     });
                 })
+                ->setRowClass(fn (Order $o) => $this->alerts->isOverdue($o) ? 'table-danger' : '')
                 ->addColumn('customer', fn (Order $o) => $o->customer ? $o->customer->full_name : '-')
                 ->addColumn('branch', fn (Order $o) => $o->branch ? $o->branch->name : '-')
                 ->editColumn('total_amount', fn (Order $o) => 'Rp ' . number_format($o->total_amount, 0, ',', '.'))
@@ -98,6 +124,7 @@ class OrderController extends Controller
             'paymentStatuses' => self::PAYMENT_STATUSES,
             'branches' => $user->hasAllBranchScope() ? Branch::orderBy('name')->get(['id', 'name']) : collect(),
             'showBranch' => $user->hasAllBranchScope(),
+            'slaHours' => $this->alerts->slaHours(),
         ]);
     }
 

@@ -16,6 +16,14 @@
 
     @include('layouts.shared/head-css')
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @auth
+        @can('orders.view')
+            <meta name="order-alerts-url" content="{{ route('admin.orders.alerts') }}">
+            <meta name="order-alerts-orders-url" content="{{ route('admin.orders.show', '__ID__') }}">
+            <meta name="order-alerts-poll" content="{{ config('orders.alert_poll_seconds') }}">
+            <meta name="order-alerts-user" content="{{ auth()->id() }}">
+        @endcan
+    @endauth
 </head>
 
 <body>

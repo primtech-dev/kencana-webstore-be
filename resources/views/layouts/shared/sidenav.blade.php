@@ -152,6 +152,8 @@
                 <a href="{{route('admin.orders.index')}}" class="side-nav-link">
                     <span class="menu-icon"><i data-lucide="shopping-cart"></i></span>
                     <span class="menu-text">Pesanan</span>
+                    <span id="orderBadgeShip" class="badge bg-warning text-dark rounded-pill ms-auto d-none" title="Perlu dikirim / dikonfirmasi"></span>
+                    <span id="orderBadgeOverdue" class="badge bg-danger rounded-pill ms-1 d-none" title="Terlambat (melewati batas waktu kirim)"></span>
                 </a>
             </li>
             <li class="side-nav-item">
