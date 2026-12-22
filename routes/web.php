@@ -14,6 +14,7 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentMonitorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeBannerController;
 use App\Http\Controllers\ReviewController;
@@ -221,6 +222,12 @@ Route::middleware(['auth'])->group(function () {
             Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('orders.show');
             Route::get('orders/{id}/print', [OrderController::class, 'print'])->whereNumber('id')
                 ->name('orders.print');
+            Route::get('orders/{id}/payment-status', [OrderController::class, 'paymentStatus'])->whereNumber('id')
+                ->name('orders.paymentStatus');
+
+            // Monitor pembayaran (Midtrans)
+            Route::get('payments', [PaymentMonitorController::class, 'index'])->name('payments.index');
+            Route::get('payments/summary', [PaymentMonitorController::class, 'summary'])->name('payments.summary');
         });
 
         Route::middleware('can:orders.manage')->group(function () {

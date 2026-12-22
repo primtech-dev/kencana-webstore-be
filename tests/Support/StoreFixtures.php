@@ -60,7 +60,8 @@ trait StoreFixtures
     }
 
     /** @param list<array{0: ProductVariant, 1: string|int|float}> $lines */
-    protected function makeOrder(Branch $branch, array $lines, string $status = 'pending'): Order
+    /** $reserved = true meniru order webstore yang stoknya sudah direservasi saat checkout (meta.stock_reserved). */
+    protected function makeOrder(Branch $branch, array $lines, string $status = 'pending', bool $reserved = true): Order
     {
         $order = Order::create([
             'customer_id' => $this->makeCustomer()->id,
@@ -71,6 +72,7 @@ trait StoreFixtures
             'subtotal_after_discount' => 10000,
             'total_amount' => 10000,
             'payment_status' => 'pending',
+            'meta' => $reserved ? ['stock_reserved' => true] : null,
         ]);
 
         foreach ($lines as [$variant, $qty]) {

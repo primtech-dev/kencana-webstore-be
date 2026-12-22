@@ -1,0 +1,28 @@
+// Halaman detail/monitor dengan banyak teks (order, pembayaran): ukuran bawaan tema terlalu kecil
+// (badge ~9,75px, h6 ~11px pada font dasar 13px). Aktifkan dengan membungkus konten di .page-readable.
+.page-readable {
+    .badge {
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 0.3em 0.6em;
+    }
+
+    h6,
+    .card-header h6 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .card-header .card-title,
+    .card-header h5 {
+        font-size: 1.1rem;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+
+    .btn-sm {
+        font-size: 0.9rem;
+    }
+}

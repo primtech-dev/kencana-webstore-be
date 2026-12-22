@@ -34,6 +34,12 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    // Hanya dipakai untuk membaca status transaksi (Status API) dari backoffice.
+    // Samakan dengan nilai di .env webstore.
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
     'webstore' => [
         'asset_url' => env('WEBSTORE_ASSET_URL'),
     ],
