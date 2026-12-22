@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\OrderAlertService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -10,7 +11,7 @@ class DashboardController extends Controller
     /** Order yang dianggap tidak menghasilkan pendapatan. */
     private const NON_REVENUE_STATUSES = ['cancelled', 'return'];
 
-    public function index(Request $request)
+    public function index(Request $request, OrderAlertService $alerts)
     {
         $user = $request->user();
 
@@ -74,6 +75,9 @@ class DashboardController extends Controller
             'ordersPerDay' => $ordersPerDay,
             'recentOrders' => $recentOrders,
             'showBranch' => $user->hasAllBranchScope(),
+            'actionOrders' => $user->can('orders.view') ? $alerts->waitingList($user, 10) : collect(),
+            'actionCounts' => $user->can('orders.view') ? $alerts->counts($user) : null,
+            'slaHours' => $alerts->slaHours(),
         ]);
     }
 }

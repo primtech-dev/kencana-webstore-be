@@ -219,6 +219,7 @@ Route::middleware(['auth'])->group(function () {
         // Orders management (backoffice)
         Route::middleware('can:orders.view')->group(function () {
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/alerts', [OrderController::class, 'alerts'])->name('orders.alerts');
             Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('orders.show');
             Route::get('orders/{id}/print', [OrderController::class, 'print'])->whereNumber('id')
                 ->name('orders.print');

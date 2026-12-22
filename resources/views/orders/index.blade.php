@@ -64,6 +64,16 @@
                         <div class="col-6 col-md-2 d-flex align-items-end">
                             <button type="button" id="btnResetFilters" class="btn btn-sm btn-outline-secondary">Reset</button>
                         </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="filter_actionable">
+                                <label class="form-check-label" for="filter_actionable">
+                                    Hanya yang perlu tindakan
+                                    <span class="badge bg-warning text-dark rounded-pill ms-1" data-order-count="total">0</span>
+                                    <span class="text-muted small">(lunas/diproses belum dikirim, atau perlu konfirmasi; baris merah = melewati batas {{ $slaHours }} jam)</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
 
                     <table class="table table-striped dt-responsive align-middle w-100" id="orders-table">
